@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#1C1E24</color>
+    <color name="widget_text">#E6E8EF</color>
+    <color name="widget_sub">#A4A9B6</color>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Randomly RemindMe</string>
+    <string name="app_name_short">RemindMe</string>
+    <string name="widget_upcoming">Upcoming reminders</string>
+    <string name="widget_empty">Nothing scheduled</string>
+    <color name="launcher_bg">#FFFFFF</color>
+    <color name="widget_bg">#F7F8FC</color>
+    <color name="widget_text">#1A1C20</color>
+    <color name="widget_sub">#5A5F6B</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Invisible" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>
