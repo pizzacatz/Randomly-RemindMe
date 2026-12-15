@@ -12,7 +12,7 @@ Download the APK from [Releases](https://github.com/pizzacatz/Randomly-RemindMe/
 After that the app finds and installs new versions itself: **Settings → Check for updates**.
 
 It installs next to the original app and does not replace it. To bring reminders over, export them in the original
-and open the file under **Import/Export → Import reminders**.
+and open the file under **Settings → Back up and restore → Open a backup file**.
 
 ## What it does
 
