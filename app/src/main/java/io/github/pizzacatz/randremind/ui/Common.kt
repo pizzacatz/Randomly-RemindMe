@@ -15,7 +15,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,34 +43,87 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 
+val LocalSnack = staticCompositionLocalOf { SnackbarHostState() }
+
+/** A screen. Content is held to a readable width on tablets and in landscape. */
 @Composable
-fun Page(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}, fab: @Composable () -> Unit = {}, snackbar: SnackbarHostState? = null, content: @Composable (PaddingValues) -> Unit) {
+fun Page(title: String, onBack: (() -> Unit)? = null, close: Boolean = false, actions: @Composable RowScope.() -> Unit = {}, bottomBar: @Composable () -> Unit = {}, fab: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit) {
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
-        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }, actions = actions) },
-        floatingActionButton = fab, snackbarHost = { snackbar?.let { SnackbarHost(it) } }, content = content,
-    )
+        Modifier.nestedScroll(scroll.nestedScrollConnection),
+        topBar = {
+            TopAppBar(title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }, actions = actions, scrollBehavior = scroll, navigationIcon = {
+                if (onBack != null) IconButton(onBack) { if (close) Icon(Icons.Default.Close, "Close") else Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+            })
+        },
+        bottomBar = bottomBar, floatingActionButton = fab, snackbarHost = { SnackbarHost(LocalSnack.current) },
+    ) { pad -> Box(Modifier.fillMaxSize().imePadding(), Alignment.TopCenter) { Box(Modifier.widthIn(max = 640.dp).fillMaxSize()) { content(pad) } } }
 }
 
 @Composable
-fun Section(title: String) = Text(title, Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+fun Section(title: String) = Text(title, Modifier.padding(start = 20.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+
+/** A rounded block of related rows. */
+@Composable
+fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Surface(modifier.fillMaxWidth().padding(horizontal = 16.dp), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surfaceContainerLow) { Column(content = content) }
+
+private val clear @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 @Composable
-fun Item(title: String, value: String? = null, trailing: @Composable (() -> Unit)? = null, enabled: Boolean = true, onClick: () -> Unit) = ListItem(
-    headlineContent = { Text(title) }, supportingContent = value?.let { { Text(it) } }, trailingContent = trailing,
-    modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+fun Item(title: String, value: String? = null, icon: ImageVector? = null, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null) = ListItem(
+    headlineContent = { Text(title) }, supportingContent = value?.let { { Text(it) } }, leadingContent = icon?.let { { Icon(it, null) } }, trailingContent = trailing, colors = clear,
+    modifier = if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick),
 )
 
 @Composable
-fun Toggle(title: String, value: Boolean, detail: String? = null, onChange: (Boolean) -> Unit) = ListItem(
-    headlineContent = { Text(title) }, supportingContent = detail?.let { { Text(it) } }, trailingContent = { Switch(value, null) },
-    modifier = Modifier.selectableToggle(value, onChange),
+fun Toggle(title: String, value: Boolean, detail: String? = null, icon: ImageVector? = null, onChange: (Boolean) -> Unit) = ListItem(
+    headlineContent = { Text(title) }, supportingContent = detail?.let { { Text(it) } }, leadingContent = icon?.let { { Icon(it, null) } }, trailingContent = { Switch(value, null) }, colors = clear,
+    modifier = Modifier.toggleable(value = value, role = Role.Switch, onValueChange = onChange),
 )
 
-fun Modifier.selectableToggle(value: Boolean, onChange: (Boolean) -> Unit) =
-    this.then(Modifier.toggleableRow(value, onChange))
+@Composable
+fun Check(label: String, on: Boolean, detail: String? = null, change: (Boolean) -> Unit) = ListItem(
+    headlineContent = { Text(label) }, supportingContent = detail?.let { { Text(it) } }, leadingContent = { Checkbox(on, null) }, colors = clear,
+    modifier = Modifier.toggleable(on, role = Role.Checkbox, onValueChange = change),
+)
 
-private fun Modifier.toggleableRow(value: Boolean, onChange: (Boolean) -> Unit) =
-    toggleable(value = value, role = Role.Switch, onValueChange = onChange)
+/** A group that shows a one-line summary until opened. */
+@Composable
+fun Fold(title: String, summary: String, icon: ImageVector, startOpen: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    var open by rememberSaveable { mutableStateOf(startOpen) }
+    val turn by animateFloatAsState(if (open) 180f else 0f, label = "arrow")
+    Group(Modifier.padding(top = 12.dp)) {
+        ListItem(
+            headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
+            supportingContent = if (open) null else ({ Text(summary, maxLines = 2, overflow = TextOverflow.Ellipsis) }),
+            leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) }, trailingContent = { Icon(Icons.Default.ExpandMore, null, Modifier.rotate(turn)) }, colors = clear,
+            modifier = Modifier.clickable(onClickLabel = if (open) "Collapse" else "Expand", role = Role.Button) { open = !open }.semantics { stateDescription = if (open) "Expanded" else "Collapsed" },
+        )
+        AnimatedVisibility(open) { Column(Modifier.padding(bottom = 8.dp), content = content) }
+    }
+}
+
+@Composable
+fun Notice(text: String, action: String, icon: ImageVector, onClick: () -> Unit) =
+    Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.large, MaterialTheme.colorScheme.errorContainer) {
+        Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null); Text(text, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text(action) }
+        }
+    }
+
+/** Minus, number, plus. The number can be tapped to type. */
+@Composable
+fun Stepper(value: Int, range: IntRange, label: String, onChange: (Int) -> Unit) {
+    var typing by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FilledTonalIconButton({ onChange(value - 1) }, enabled = value > range.first) { Icon(Icons.Default.Remove, "Fewer $label") }
+        TextButton({ typing = true }, Modifier.widthIn(min = 56.dp)) { Text("$value", style = MaterialTheme.typography.titleLarge) }
+        FilledTonalIconButton({ onChange(value + 1) }, enabled = value < range.last) { Icon(Icons.Default.Add, "More $label") }
+    }
+    if (typing) TextDialog(label.replaceFirstChar { it.uppercase() }, "$value", "${range.first} to ${range.last}", true, { it.toIntOrNull()?.let { n -> n in range } == true }, { typing = false }) { onChange(it.toInt()) }
+}
 
 @Composable
 fun Confirm(title: String, text: String, yes: String, onDismiss: () -> Unit, onYes: () -> Unit) = AlertDialog(
@@ -158,3 +220,5 @@ fun ColorDialog(title: String, value: Int, onDismiss: () -> Unit, onPick: (Int) 
         },
         confirmButton = { TextButton({ onPick(custom!!); onDismiss() }, enabled = custom != null) { Text("Use hex") } }, dismissButton = { TextButton(onDismiss) { Text("Cancel") } })
 }
+
+fun Modifier.clickableRow(onClick: () -> Unit) = this.clickable(role = Role.Button, onClick = onClick)

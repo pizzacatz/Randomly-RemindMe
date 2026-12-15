@@ -12,6 +12,9 @@ import java.util.Locale
 
 object Fmt {
     fun time(c: Context, t: LocalTime): String = t.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(c)) "HH:mm" else "h:mm a"))
+    /** "9 AM" instead of "9:00 AM", for tight lines. */
+    private fun short(c: Context, t: LocalTime) = if (t.minute == 0 && !DateFormat.is24HourFormat(c)) hour(c, t.hour) else time(c, t)
+    fun hour(c: Context, h: Int): String = LocalTime.of(h, 0).format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(c)) "HH" else "h a"))
     fun date(d: LocalDate): String = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     fun day(d: LocalDate): String {
         val n = d.toEpochDay() - LocalDate.now().toEpochDay()
@@ -24,6 +27,9 @@ object Fmt {
         }
     }
     fun relative(c: Context, t: LocalDateTime) = if (t.toLocalDate() == LocalDate.now()) time(c, t.toLocalTime()) else "${day(t.toLocalDate())} ${time(c, t.toLocalTime())}"
+    fun isSecret(s: Settings, r: Reminder) = s.hideRandomTimes && (r.mode == TriggerMode.RANDOM || r.mode == TriggerMode.LESS_RANDOM)
+    /** When a reminder comes next, unless that is meant to be a surprise. */
+    fun next(c: Context, s: Settings, r: Reminder, t: LocalDateTime) = if (isSecret(s, r)) "Some time " + day(t.toLocalDate()).let { if (it in setOf("Today", "Tomorrow")) it.lowercase() else it } else relative(c, t)
     fun weekday(iso: Int, style: TextStyle = TextStyle.SHORT): String = DayOfWeek.of(iso).getDisplayName(style, Locale.getDefault())
     fun month(m: Int, style: TextStyle = TextStyle.SHORT): String = Month.of(m).getDisplayName(style, Locale.getDefault())
     fun weekOrder(s: Settings) = Planner.firstDay(s).let { f -> (0L..6L).map { f.plus(it).value } }
@@ -43,14 +49,14 @@ object Fmt {
 
     /** One line describing when a reminder fires. */
     fun summary(c: Context, r: Reminder, s: Settings): String {
-        val window = if (r.startTime == r.endTime) "all day" else "${time(c, r.startTime)} – ${time(c, r.endTime)}"
+        val window = if (r.startTime == r.endTime) "all day" else "${short(c, r.startTime)} – ${short(c, r.endTime)}"
         val what = when (r.mode) {
-            TriggerMode.SPECIFIC -> if (r.times.isEmpty()) "No times set" else r.times.joinToString { time(c, it) }
+            TriggerMode.SPECIFIC -> if (r.times.isEmpty()) "No times set" else r.times.joinToString { short(c, it) }
             TriggerMode.INTERVAL -> "Every ${minutes(r.intervalMinutes).removePrefix("1 ")}, $window"
-            else -> "${r.count}× a ${r.period.label.lowercase()}, $window"
+            else -> "${if (r.count == 1) "Once" else "${r.count} times"} a ${r.period.label.lowercase()}, $window"
         }
         val days = if (r.filter == FilterType.DATES) (if (r.dates.size == 1) date(r.dates[0]) else "${r.dates.size} dates")
         else listOfNotNull(days(r.daysOfWeek, s), every(r.repeatCount, r.repeatUnit).lowercase().takeIf { r.repeatCount > 1 || r.repeatUnit != RepeatUnit.DAY }).joinToString(", ")
-        return "$what · $days"
+        return "$what\n$days"
     }
 }

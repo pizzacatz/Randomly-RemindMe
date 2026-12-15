@@ -54,6 +54,20 @@ object Engine {
         Geo.sync(app)
     }
 
+    /** Put back a reminder removed by [delete]. */
+    fun restore(r: Reminder, position: Int, log: List<LogEntry>) {
+        Store.update { d -> if (d.reminder(r.id) != null) d else d.copy(reminders = d.reminders.toMutableList().apply { add(position.coerceIn(0, size), r) }) }
+        Store.writeLog(r.id, log)
+        refresh()
+        Geo.sync(app)
+    }
+
+    /** Drop one planned time, or put it back. */
+    fun skip(id: String, at: LocalDateTime, undo: Boolean = false) {
+        Store.updateState(id) { s -> s.copy(plan = if (undo) (s.plan + at).distinct().sorted() else s.plan - at) }
+        refresh()
+    }
+
     /** Randomness or first-day settings changed: every plan is stale. */
     fun replanAll() {
         Store.update { d -> d.copy(state = d.state.mapValues { it.value.copy(plan = emptyList(), plannedThrough = null) }) }

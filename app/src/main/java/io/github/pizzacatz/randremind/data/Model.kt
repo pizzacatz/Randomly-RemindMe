@@ -28,11 +28,11 @@ enum class MessageSource(val label: String) { LIST("List"), RSS("RSS feed") }
 enum class FilterType(val label: String) { NORMAL("Repeating days"), DATES("Specific dates") }
 enum class RepeatUnit(val one: String, val many: String) { DAY("day", "days"), WEEK("week", "weeks"), MONTH("month", "months"), YEAR("year", "years") }
 enum class TriggerMode(val label: String, val help: String) {
-    RANDOM("Random", "Spread across the window at unpredictable times"),
-    LESS_RANDOM("Less random", "Roughly even, with some variation"),
-    EVEN("Even", "Equal gaps across the window"),
-    SPECIFIC("Specific times", "Exactly at the times you choose"),
-    INTERVAL("Interval", "Repeats every so many minutes or hours"),
+    RANDOM("Random", "Any moment in your hours. You will not see it coming."),
+    LESS_RANDOM("Loose", "Roughly even gaps, give or take"),
+    EVEN("Even", "Equal gaps between your hours"),
+    SPECIFIC("Set times", "Exactly at the times you pick"),
+    INTERVAL("Interval", "Again and again after a fixed gap"),
 }
 enum class Period(val label: String) { DAY("Day"), WEEK("Week"), MONTH("Month") }
 enum class Priority(val label: String) { MIN("Minimum"), LOW("Low"), DEFAULT("Default"), HIGH("High"), MAX("Maximum") }
@@ -166,7 +166,7 @@ data class RunState(
 )
 
 enum class ThemeMode(val label: String) { SYSTEM("Follow system"), LIGHT("Light"), DARK("Dark") }
-enum class NotifAction(val label: String) { COMPLETE("Complete"), DISMISS("Dismiss"), SNOOZE("Snooze"), NOTHING("Nothing") }
+enum class NotifAction(val label: String) { COMPLETE("Mark done"), DISMISS("Skip it"), SNOOZE("Snooze"), NOTHING("Just close it") }
 enum class Stream(val label: String) { NOTIFICATION("Notification"), ALARM("Alarm"), MEDIA("Media") }
 
 @Serializable
@@ -185,7 +185,10 @@ data class Settings(
     val randomPct: Int = 100,
     val lessRandomPct: Int = 30,
     val evenPct: Int = 0,
+    /** Open every section of the editor. */
     val alwaysAdvanced: Boolean = false,
+    /** Do not reveal when random reminders will come. */
+    val hideRandomTimes: Boolean = false,
     val autoUpdateCheck: Boolean = true,
     val lastUpdateCheck: Long = 0,
 )
@@ -211,5 +214,5 @@ data class AppData(
     fun vibrationName(r: Reminder) = patterns.find { it.id == r.vibrate }?.name ?: r.vibrate.takeIf { v -> VIBRATIONS.any { it.first == v } } ?: "Off"
 }
 
-enum class LogType(val label: String) { SHOWN("Shown"), COMPLETED("Completed"), SHOWN_AGAIN("Shown again"), SNOOZED("Snoozed"), DISMISSED("Dismissed") }
+enum class LogType(val label: String) { SHOWN("Shown"), COMPLETED("Done"), SHOWN_AGAIN("Shown again"), SNOOZED("Snoozed"), DISMISSED("Skipped") }
 @Serializable data class LogEntry(val at: Long, val type: LogType)

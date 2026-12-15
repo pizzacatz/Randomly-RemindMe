@@ -86,7 +86,7 @@ object Notifier {
             b.setLargeIcon(it).setStyle(Notification.BigPictureStyle().bigPicture(it).bigLargeIcon(null as Icon?).setSummaryText(s.message))
         }
         if (preview) {
-            b.setAutoCancel(true).setSubText("Preview")
+            b.setAutoCancel(true).setSubText("Test")
             nm(c).notify(PREVIEW, 0, b.build())
             return
         }
@@ -100,9 +100,9 @@ object Notifier {
         )
         fun button(icon: Int, label: String, a: NotifAction) =
             b.addAction(Notification.Action.Builder(Icon.createWithResource(c, icon), label, action(c, r.id, a, "button-${a.name}")).build())
-        button(R.drawable.ic_complete, "Complete", NotifAction.COMPLETE)
+        button(R.drawable.ic_complete, "Done", NotifAction.COMPLETE)
         if (r.snooze > 0) button(R.drawable.ic_snooze, "Snooze ${r.snooze} min", NotifAction.SNOOZE)
-        button(R.drawable.ic_dismiss, "Dismiss", NotifAction.DISMISS)
+        button(R.drawable.ic_dismiss, "Skip", NotifAction.DISMISS)
         nm(c).notify(r.id, 1, b.build())
     }
 

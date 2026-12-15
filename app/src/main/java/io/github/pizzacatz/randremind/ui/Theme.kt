@@ -16,7 +16,7 @@ val PALETTE = listOf(
     "Yellow" to 0xFFFDD835, "Amber" to 0xFFFFB300, "Orange" to 0xFFFB8C00, "Deep orange" to 0xFFF4511E, "Brown" to 0xFF6D4C41, "Grey" to 0xFF757575, "Blue grey" to 0xFF546E7A,
 ).map { it.first to it.second.toInt() }
 
-fun colorName(c: Int) = PALETTE.find { it.second == c }?.first ?: "#%06X".format(c and 0xFFFFFF)
+fun colorName(c: Int) = if (c == 0xFF0000FF.toInt()) "Pure blue" else PALETTE.find { it.second == c }?.first ?: "#%06X".format(c and 0xFFFFFF)
 
 @Composable
 fun AppTheme(s: Settings, content: @Composable () -> Unit) {

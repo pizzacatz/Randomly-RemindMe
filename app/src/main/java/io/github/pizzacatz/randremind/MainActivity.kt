@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); open(intent) }
+    override fun onResume() { super.onResume(); vm.resumed++ }
 
-    private fun open(i: Intent) { i.getStringExtra("reminder")?.let { if (Store.now.reminder(it) != null) vm.show(Screen.Summary(it)) } }
+    private fun open(i: Intent) { i.getStringExtra("reminder")?.let { if (Store.now.reminder(it) != null) vm.show(Screen.Detail(it)) } }
 }

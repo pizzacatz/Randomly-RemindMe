@@ -31,7 +31,7 @@ class UpcomingWidget : AppWidgetProvider() {
             rows.forEachIndexed { i, (row, title, time) ->
                 val item = next.getOrNull(i)
                 v.setViewVisibility(row, if (item == null) View.GONE else View.VISIBLE)
-                if (item != null) { v.setTextViewText(title, item.first.name); v.setTextViewText(time, Fmt.relative(c, item.second)) }
+                if (item != null) { v.setTextViewText(title, item.first.name); v.setTextViewText(time, Fmt.next(c, d.settings, item.first, item.second)) }
             }
             v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 1, Engine.openAppIntent(c, null), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             m.updateAppWidget(ids, v)
