@@ -328,7 +328,9 @@ fun VibrationDialog(d: AppData, r: Reminder, onDismiss: () -> Unit, set: (Remind
                     item("group $name") { Text(name, Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall) }
                     items(list, key = { it.first }) { (id, label) ->
                         Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).selectable(id == picked, role = Role.RadioButton) { picked = id; vibrate(c, d.vibration(r.copy(vibrate = id))) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(id == picked, null); Text(label, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                            RadioButton(id == picked, null); Text(label, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                            val ms = remember(id) { d.vibration(r.copy(vibrate = id)).sum() }
+                            if (ms > 0) Text("%.1f s".format(ms / 1000f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
