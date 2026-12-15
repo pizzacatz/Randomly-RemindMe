@@ -210,8 +210,8 @@ data class AppData(
     fun reminder(id: String?) = reminders.find { it.id == id }
     fun stateOf(id: String) = state[id] ?: RunState()
     fun vibration(r: Reminder): List<Long> =
-        patterns.find { it.id == r.vibrate }?.timings ?: VIBRATIONS.find { it.first == r.vibrate }?.second ?: emptyList()
-    fun vibrationName(r: Reminder) = patterns.find { it.id == r.vibrate }?.name ?: r.vibrate.takeIf { v -> VIBRATIONS.any { it.first == v } } ?: "Off"
+        patterns.find { it.id == r.vibrate }?.timings ?: VIBRATIONS.find { it.first == r.vibrate }?.second ?: TUNES.find { it.name == r.vibrate }?.timings ?: emptyList()
+    fun vibrationName(r: Reminder) = patterns.find { it.id == r.vibrate }?.name ?: r.vibrate.takeIf { v -> VIBRATIONS.any { it.first == v } || TUNES.any { it.name == v } } ?: "Off"
 }
 
 enum class LogType(val label: String) { SHOWN("Shown"), COMPLETED("Done"), SHOWN_AGAIN("Shown again"), SNOOZED("Snoozed"), DISMISSED("Skipped") }

@@ -19,7 +19,7 @@ and open the file under **Settings → Back up and restore → Open a backup fil
 - **Timing:** random, less random, even, interval or fixed times; per day, week or month; windows may run past midnight
 - **Days:** days of the week, days and weeks of the month, months, every N days/weeks/months/years, or specific dates
 - **Messages:** a list shown randomly or in order, or items from an RSS feed
-- **Notifications:** several sounds, custom vibration patterns, own icons, colors, priority, images, spoken reminders
+- **Notifications:** several sounds, famous tunes or your own patterns as vibration, own icons, colors, priority, images, spoken reminders
 - **Follow-up:** snooze, auto snooze, and a log of what was completed, with CSV export
 - **Places:** allow, block or trigger reminders by location
 - **Automation:** send an intent when a reminder fires or is tapped, and let apps such as Tasker trigger or gate one

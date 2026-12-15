@@ -15,10 +15,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -35,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -124,10 +129,7 @@ fun EditScreen(vm: MainModel, d: AppData, r: Reminder) {
                     runCatching { tone.launch(Intent(RingtoneManager.ACTION_RINGTONE_PICKER).putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL).putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)) }.onFailure { vm.say("This phone has no sound picker") }
                 }
                 if (r.sounds.size > 1) Toggle("Play sounds in order", r.soundsInOrder, "Otherwise a random one each time") { set(r.copy(soundsInOrder = it)) }
-                Item("Vibration", d.vibrationName(r)) {
-                    val all = VIBRATIONS.map { it.first to it.first } + d.patterns.map { it.id to it.name }
-                    dialog = { ChoiceDialog("Vibration", all, all.find { it.first == r.vibrate } ?: all[0], { it.second }, onDismiss = close) { p -> val n = r.copy(vibrate = p.first); set(n); vibrate(c, d.vibration(n)) } }
-                }
+                Item("Vibration", d.vibrationName(r)) { dialog = { VibrationDialog(d, r, close, set) } }
                 Toggle("Say the title", r.speakTitle) { set(r.copy(speakTitle = it)) }
                 if (!isDefault) Toggle("Say the message", r.speakMessage) { set(r.copy(speakMessage = it)) }
                 Toggle("Say the time", r.speakTime) { set(r.copy(speakTime = it)) }
@@ -305,6 +307,34 @@ private fun MessagesCard(vm: MainModel, r: Reminder, set: (Reminder) -> Unit, on
         if (r.messages.size > 1) Toggle("Show them in order", r.messagesInOrder, "Otherwise shuffled, never the same twice in a row") { set(r.copy(messagesInOrder = it)) }
     }
     Spacer(Modifier.height(8.dp))
+}
+
+/** Tapping plays and picks, and the list stays open so several can be tried. */
+@Composable
+fun VibrationDialog(d: AppData, r: Reminder, onDismiss: () -> Unit, set: (Reminder) -> Unit) {
+    val c = LocalContext.current
+    var picked by remember { mutableStateOf(d.vibration(r).let { if (it.isEmpty()) "Off" else r.vibrate }) }
+    val groups = remember(d.patterns) {
+        listOf("Basic" to VIBRATIONS.map { it.first to it.first }, "Mine" to d.patterns.map { it.id to it.name }).filter { it.second.isNotEmpty() } + TUNES.groupBy { it.group }.map { (g, l) -> g to l.map { it.name to it.name } }
+    }
+    // Open at the current choice instead of making people scroll to find it.
+    val at = remember { var n = 0; var hit = 0; groups.forEach { (_, l) -> n++; l.forEach { if (it.first == picked) hit = n; n++ } }; (hit - 2).coerceAtLeast(0) }
+    DisposableEffect(Unit) { onDispose { vibrate(c, emptyList()) } }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Vibration") }, confirmButton = { TextButton({ set(r.copy(vibrate = picked)); onDismiss() }) { Text("OK") } }, dismissButton = { TextButton(onDismiss) { Text("Cancel") } }, text = {
+        Column {
+            Text("Tap to feel it", Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LazyColumn(Modifier.weight(1f, false), rememberLazyListState(at)) {
+                groups.forEach { (name, list) ->
+                    item("group $name") { Text(name, Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall) }
+                    items(list, key = { it.first }) { (id, label) ->
+                        Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).selectable(id == picked, role = Role.RadioButton) { picked = id; vibrate(c, d.vibration(r.copy(vibrate = id))) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(id == picked, null); Text(label, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            }
+        }
+    })
 }
 
 @Composable
