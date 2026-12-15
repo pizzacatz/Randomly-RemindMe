@@ -21,8 +21,8 @@ android {
         applicationId = "io.github.pizzacatz.randremind"
         minSdk = 26
         targetSdk = 36
-        versionCode = 300
-        versionName = "3.0.0"
+        versionCode = 310
+        versionName = "3.1.0"
         // Where the in-app updater looks for new releases.
         buildConfigField("String", "UPDATE_REPO", "\"pizzacatz/Randomly-RemindMe\"")
     }

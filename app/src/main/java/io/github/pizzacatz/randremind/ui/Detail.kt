@@ -32,7 +32,7 @@ fun DetailScreen(vm: MainModel, d: AppData, r: Reminder) {
     var menu by remember { mutableStateOf(false) }
     Page(r.name, vm::back, actions = {
         IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, "More options") }
-        DropdownMenu(menu, { menu = false }) {
+        DropdownMenu(menu, { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
             DropdownMenuItem({ Text("Duplicate") }, { menu = false; vm.duplicate(r) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) })
             if (log.isNotEmpty()) DropdownMenuItem({ Text("Clear history") }, { menu = false; Store.clearLog(r.id); vm.say("History cleared", "Undo") { Store.writeLog(r.id, log + Store.readLog(r.id)) } }, leadingIcon = { Icon(Icons.Default.History, null) })
             DropdownMenuItem({ Text("Delete") }, { menu = false; vm.delete(r) }, leadingIcon = { Icon(Icons.Default.Delete, null) })

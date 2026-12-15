@@ -18,6 +18,12 @@ val PALETTE = listOf(
 
 fun colorName(c: Int) = if (c == 0xFF0000FF.toInt()) "Pure blue" else PALETTE.find { it.second == c }?.first ?: "#%06X".format(c and 0xFFFFFF)
 
+/** True black behind everything, so OLED pixels switch off. Cards and dialogs stay just visible above it. */
+private fun ColorScheme.oled() = copy(
+    background = Color.Black, surface = Color.Black, surfaceDim = Color.Black, surfaceContainerLowest = Color.Black, surfaceContainer = Color.Black,
+    surfaceContainerLow = Color(0xFF101113), surfaceContainerHigh = Color(0xFF1A1B1E), surfaceContainerHighest = Color(0xFF2A2B2F),
+)
+
 @Composable
 fun AppTheme(s: Settings, content: @Composable () -> Unit) {
     val dark = when (s.theme) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
@@ -25,5 +31,5 @@ fun AppTheme(s: Settings, content: @Composable () -> Unit) {
         val c = LocalContext.current
         if (dark) dynamicDarkColorScheme(c) else dynamicLightColorScheme(c)
     } else rememberDynamicColorScheme(primary = Color(s.primary), tertiary = Color(s.accent), isDark = dark, isAmoled = false)
-    MaterialTheme(colorScheme = scheme, content = content)
+    MaterialTheme(colorScheme = if (dark) scheme.oled() else scheme, content = content)
 }

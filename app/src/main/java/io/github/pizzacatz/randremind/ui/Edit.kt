@@ -276,7 +276,7 @@ private fun MessagesCard(vm: MainModel, r: Reminder, set: (Reminder) -> Unit, on
         Box(Modifier.weight(1f)) { CardTitle("Messages") }
         Box {
             IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, "Message options") }
-            DropdownMenu(menu, { menu = false }) {
+            DropdownMenu(menu, { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 DropdownMenuItem({ Text("Add from a text file") }, { menu = false; set(r.copy(messageSource = MessageSource.LIST)); onImport() })
                 if (r.messageSource == MessageSource.LIST) DropdownMenuItem({ Text("Use an RSS feed instead") }, { menu = false; set(r.copy(messageSource = MessageSource.RSS)) })
                 else DropdownMenuItem({ Text("Use my own messages") }, { menu = false; set(r.copy(messageSource = MessageSource.LIST)) })
