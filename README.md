@@ -9,7 +9,7 @@ which was discontinued in 2025. Everything the original kept for its Pro version
 ## Install
 
 Download the APK from [Releases](https://github.com/pizzacatz/Randomly-RemindMe/releases/latest) and open it (Android 8 or newer).
-After that the app finds and installs new versions itself: **Help & updates → Check for updates**.
+After that the app finds and installs new versions itself: **Settings → Check for updates**.
 
 It installs next to the original app and does not replace it. To bring reminders over, export them in the original
 and open the file under **Import/Export → Import reminders**.
