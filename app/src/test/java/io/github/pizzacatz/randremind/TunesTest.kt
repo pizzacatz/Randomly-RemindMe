@@ -22,4 +22,6 @@ class TunesTest {
         assertTrue(AppData().vibration(r).size > 30)
         assertEquals("Tetris", AppData().vibrationName(r))
     }
+    @Test fun `pattern 1 is the original one`() =
+        assertEquals(listOf<Long>(0, 250, 200, 250, 150, 150, 75, 150, 75, 150), AppData().vibration(Reminder(vibrate = "Pattern 1")))
 }

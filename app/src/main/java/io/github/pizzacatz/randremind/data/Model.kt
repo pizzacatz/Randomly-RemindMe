@@ -50,18 +50,23 @@ enum class RssOrder(val label: String) { NEWEST("Newest item"), RANDOM("Random i
 val WEEKS_OF_MONTH = listOf("First", "Second", "Third", "Fourth", "Fifth", "Last")
 val SNOOZE_MINUTES = listOf(0, 1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 60)
 
-/** Built-in vibrate patterns: off/on/off/on milliseconds. Custom ones are stored in [AppData]. */
+/**
+ * Built-in vibrate patterns: off/on/off/on milliseconds. Custom ones are stored in [AppData].
+ * All but Default are exactly those of the original app, so do not adjust them.
+ */
 val VIBRATIONS: List<Pair<String, List<Long>>> = listOf(
     "Off" to emptyList(),
-    "Short" to listOf(0, 200),
-    "Medium" to listOf(0, 500),
-    "Long" to listOf(0, 1000),
-    "Pattern 1" to listOf(0, 150, 100, 150),
-    "Pattern 2" to listOf(0, 150, 100, 150, 100, 150),
-    "Pattern 3" to listOf(0, 500, 200, 500),
-    "Pattern 4" to listOf(0, 150, 100, 600),
-    "Pattern 5" to listOf(0, 600, 100, 150, 100, 150),
-    "Pattern 6" to listOf(0, 100, 80, 100, 80, 100, 300, 500),
+    // Notifications leave this one to the phone; these steps are Android's usual pattern, for trying it out.
+    "Default" to listOf(0, 350, 250, 350),
+    "Short" to listOf(50, 200, 100, 200),
+    "Medium" to listOf(50, 500, 350, 500),
+    "Long" to listOf(50, 1200, 800, 1200),
+    "Pattern 1" to listOf(0, 250, 200, 250, 150, 150, 75, 150, 75, 150),
+    "Pattern 2" to listOf(0, 150, 50, 75, 50, 75, 50, 150, 50, 75, 50, 75, 50, 300),
+    "Pattern 3" to listOf(0, 200, 50, 175, 50, 150, 50, 125, 50, 100, 50, 75, 50, 50, 50, 75, 50, 100, 50, 125, 50, 150, 50, 157, 50, 200),
+    "Pattern 4" to listOf(0, 50, 100, 50, 100, 50, 100, 400, 100, 300, 100, 350, 50, 200, 100, 100, 50, 600),
+    "Pattern 5" to listOf(0, 500, 110, 500, 110, 450, 110, 200, 110, 170, 40, 450, 110, 200, 110, 170, 40, 500),
+    "Pattern 6" to listOf(0, 100, 200, 100, 100, 100, 100, 100, 200, 100, 500, 100, 225, 100),
 )
 
 @Serializable data class Sound(val uri: String, val name: String)

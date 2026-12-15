@@ -55,7 +55,7 @@ object Notifier {
             setSound(sound?.let { Uri.parse(it.uri) }, if (sound == null) null else d.settings.soundStream.attributes())
             val v = d.vibration(r)
             enableVibration(v.isNotEmpty())
-            if (v.isNotEmpty()) vibrationPattern = v.toLongArray()
+            if (v.isNotEmpty() && r.vibrate != "Default") vibrationPattern = v.toLongArray()
             enableLights(r.led)
             lightColor = r.ledColor
             setShowBadge(true)
